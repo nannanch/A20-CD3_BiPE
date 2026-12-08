@@ -1,4 +1,4 @@
-# Simulation and analysis scripts
+# Simulation and analysis scripts 👨🏻‍💻
 
 This folder holds the input files and analysis scripts behind the molecular
 dynamics and free energy work in *An avb6-directed bispecific protein engager
