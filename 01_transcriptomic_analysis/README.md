@@ -1,4 +1,4 @@
-# Transcriptomic analysis scripts
+# Transcriptomic analysis scripts 🧬
 
 This folder holds the analysis and figure scripts behind the public-cohort
 expression work in *An avb6-directed bispecific protein engager for
