@@ -1,0 +1,26 @@
+#!/bin/bash
+# =============================================================================
+# mmpbsa.job  -  MM/PBSA binding free energy for one interface
+# -----------------------------------------------------------------------------
+# Runs MMPBSA.py in the single-trajectory approximation: the complex, receptor
+# and ligand ensembles are all taken from the complex trajectory.
+#
+# Before running, create the complex / receptor / ligand topologies from the
+# dry topology with ante-MMPBSA.py, for example:
+#
+#   ante-MMPBSA.py -p stripped.addWAT.top \
+#                  -c complex.prmtop -r receptor.prmtop -l ligand.prmtop \
+#                  -s ':WAT,Na+,Cl-' -n ':1-290'
+#
+# and extract the last 50 ns window (frames 15001-20000 of sum_MD.nc) as
+# mmpbsa_150_200.nc with cpptraj.
+#
+# Input  : mmpbsa.in  -> use mmpbsa_enthalpy.in for the PB energies,
+#                        mmpbsa_entropy.in for the NMODE entropy (with the
+#                        truncated topologies and trajectory)
+# Output : FINAL_RESULTS_MMPBSA.dat  energy components and averages
+#          FINAL_DECOMP_MMPBSA.dat   per-residue decomposition
+#          progress.log              run log and any solver warnings
+# =============================================================================
+
+MMPBSA.py -O -i mmpbsa.in -o FINAL_RESULTS_MMPBSA.dat -do FINAL_DECOMP_MMPBSA.dat -sp stripped.addWAT.top -cp complex.prmtop  -rp receptor.prmtop -lp ligand.prmtop -y mmpbsa_150_200.nc > progress.log 2>&1

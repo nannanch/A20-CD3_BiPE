@@ -1,0 +1,20 @@
+Minimization of the water molecules, solute held fixed by positional restraints
+-------------------------------------------------------------------------------
+First minimization of the solvated system: the added water and ions relax
+around the solute, which is held at its input geometry by a strong restraint.
+The restrained atoms are listed in the group input after the namelist
+(residues 1-1467 = the whole solute of the ternary system; adjust per system).
+
+ &cntrl
+ imin   = 1,       ! energy minimization
+ maxcyc = 3000,    ! total minimization cycles
+ ncyc   = 1500,    ! steepest descent for 1500 cycles, then conjugate gradient
+ ntb    = 1,       ! periodic boundary, constant volume
+ ntr    = 1,       ! positional restraints on, referenced to -ref coordinates
+ cut    = 10       ! non-bonded cutoff (Angstrom); PME beyond
+ /
+Hold the ENZYME fixed
+500.0
+RES 1 1467
+END
+END

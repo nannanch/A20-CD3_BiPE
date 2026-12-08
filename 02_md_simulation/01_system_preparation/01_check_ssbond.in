@@ -1,0 +1,30 @@
+# =============================================================================
+# 01_check_ssbond.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Monitor the disulfide bonds of the system. The topology and the
+#           coordinate/trajectory files are loaded together so that the SG-SG
+#           distance of every candidate cysteine pair is reported for every
+#           frame, which is used to confirm that the disulfides stay intact
+#           through minimization and equilibration before production MD.
+#           `check` additionally reports close contacts and missing parameters.
+# Run     : cpptraj -i 01_check_ssbond.in
+# Input   : BiPE_antigen_topology.top    topology of the system being checked
+#           BiPE_antigen_coordinate.crd  coordinates / trajectory to scan
+# Output  : ssbond_BiPE_antigen.dat      SG-SG distance per frame, one column
+#                                        per cysteine pair (Angstrom)
+# Note    : AA/BB, CC/DD, EE/FF are the residue numbers of each cysteine pair;
+#           uncomment one `distance` line per disulfide present in the system.
+# =============================================================================
+
+parm   BiPE_antigen_topology.top
+trajin BiPE_antigen_coordinate.crd
+
+check
+
+distance ss1 :AA@SG :BB@SG out ssbond_BiPE_antigen.dat
+#distance ss2 :CC@SG :DD@SG out ssbond_BiPE_antigen.dat
+#distance ss3 :EE@SG :FF@SG out ssbond_BiPE_antigen.dat
+
+run
+
+quit

@@ -1,0 +1,22 @@
+#!/bin/bash
+# =============================================================================
+# 03_b_minH.job  -  queue script for the hydrogen-only minimization
+# -----------------------------------------------------------------------------
+# Runs 03_a_minH.in on the vacuum topology from 02_addH_fixssbonds.in.
+# sander is used here because the run is small and uses belly dynamics.
+# Output : min_H.out (energies), complex_minH.restrt (minimized coordinates)
+# Next   : convert complex_minH.restrt to minH.pdb (ambpdb) for 04_addWater.in
+# =============================================================================
+#
+#$ -q all.q
+#$ -pe mpi 4
+#$ -cwd
+#$ -j y
+#$ -S /bin/bash
+#$ -l gpu=0
+#
+#module load amber/16
+
+sander -O -i 03_a_minH.in -o min_H.out \
+       -p complex_addH.top -c complex_addH.crd \
+       -r complex_minH.restrt -ref complex_addH.crd

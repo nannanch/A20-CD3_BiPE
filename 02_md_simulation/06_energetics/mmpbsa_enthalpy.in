@@ -1,0 +1,58 @@
+# =============================================================================
+# mmpbsa_enthalpy.in  -  MMPBSA.py
+# -----------------------------------------------------------------------------
+# Enthalpy and solvation terms for one BiPE-antigen interface.
+#
+# INTERIOR DIELECTRIC. indi is a swept parameter. The solvation benchmark runs
+# this file seven times, changing only one value per run:
+#     igb  = 2, 5, 8        (generalized Born)
+#     indi = 1, 2, 4, 6     (Poisson-Boltzmann)
+# MM/GBSA fails at the ternary integrin interface, where the polar solvation
+# penalty exceeds +1600 kcal/mol. indi = 6.0 with Poisson-Boltzmann was adopted
+# for every energy reported in the paper, and is the value set below. The other
+# six runs differ from this file by that one line only.
+#
+# SAMPLING. The settings below give 500 snapshots from the 150-200 ns window,
+# which is the dense single-window sampling the benchmark requires. The
+# segment-resolved calculations use a different protocol and a different file:
+# see mmpbsa_segments.in.
+#
+# Run     : mpirun -np N MMPBSA.py.MPI -O -i mmpbsa_enthalpy.in \
+#               -cp complex.top -rp receptor.top -lp ligand.top \
+#               -y mmpbsa_150_200.nc -o FINAL_enthalpy.dat -eo per_frame.csv
+# =============================================================================
+
+&general
+  startframe=1,			# first frame of the trajectory supplied with -y
+  endframe=5000,		# last frame
+  interval=10,			# use every 10th frame -> 500 snapshots
+  receptor_mask=":291-1377",	# Antigen residues range
+  ligand_mask=":1-290",		# BiPE residue range
+  strip_mask=:WAT:Cl-:Na+,	# solvent and ions removed before the calculation
+  verbose=1,			# prints all energy terms for the complex, receptor, and ligand, along with the differences
+  keep_files=2,             	# retain intermediate files for per-frame analysis
+  entropy=0,                	# no entropy term in this run
+/
+&gb
+  igb=2,			# Generalized Born Model
+  surften=0.0072,		# surface tension coefficient (kcal/mol/A^2)
+  surfoff=0.0,			# surface offset of the non-polar term (kcal/mol)
+  saltcon=0.15			# salt concentration (M)
+/
+&pb
+  indi=6.0,			# internal (solute) dielectric constant; see note below
+  exdi=80.0,			# external (solvent) dielectric constant
+  scale=2.0,			# finite-difference grid points per Angstrom
+  linit=1000,			# maximum iterations of the linear PB solver
+  prbrad=1.4,			# solvent probe radius (Angstrom)
+  istrng=0.15,			# ionic strength (M)
+  inp=1,			# non-polar term from solvent accessible surface area
+  cavity_surften=0.0072,	# surface tension coefficient (kcal/mol/A^2)
+  cavity_offset=0.0,		# offset of the non-polar term (kcal/mol)
+  radiopt=0,			# use the atomic radii stored in the topology file
+/
+&decomp
+  idecomp=1,			# per-residue decomposition of the energy terms
+  print_res="1-1377",		# residues to report
+  dec_verbose=1,		# prints DELTA total, side-chain, and backbone contributions
+/

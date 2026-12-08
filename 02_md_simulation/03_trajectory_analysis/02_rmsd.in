@@ -1,0 +1,36 @@
+# =============================================================================
+# 02_rmsd.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : RMSD time series over the 200 ns production run, measured against
+#           the energy-minimized starting structure. Each `rms` command fits
+#           on its own mask before measuring, so every column is a
+#           fit-and-measure RMSD of that selection.
+# Run     : cpptraj -i 02_rmsd.in
+# Input   : stripped.addWAT.top, sum_MD.nc, ref-complex.rst7
+# Output  : all_200ns.dat  (Angstrom; one column per rms command, in order)
+# Note    : Masks are those of the ternary system (BiPE 1-290, integrin avb6 291-1377,
+#           CD3e 1378-1467); see README.md for the other systems.
+# =============================================================================
+
+parm  stripped.addWAT.top
+
+trajin  sum_MD.nc
+
+# Center and re-image the solute before measuring
+center :1-1467 mass origin
+image origin center
+autoimage familiar
+
+reference ref-complex.rst7
+
+# Whole complex, all atoms
+rms reference :1-1467             out all_200ns.dat
+# Antigens only (CD3e + integrin), all atoms
+rms reference :291-1467           out all_200ns.dat
+# BiPE only, all atoms
+rms reference :1-290              out all_200ns.dat
+# Antigens only, backbone atoms
+rms reference :291-1467@CA,C,O,N  out all_200ns.dat
+# Backbone of the antigen residues within 5 A of BiPE (from 04_contact_5.in)
+rms reference :409,438,440,467-468,470,502-505,508,1017,1019-1025,1055,1073-1074,1076-1077,1079,1081,1109,1111-1115,1117,1148-1149,1232,1285,1400-1407,1412-1418,1423-1426,1429,1446-1454@CA,C,O,N     out all_200ns.dat
+go

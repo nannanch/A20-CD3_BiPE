@@ -1,0 +1,40 @@
+# =============================================================================
+# 04_addWater.in  -  tleap
+# -----------------------------------------------------------------------------
+# Purpose : Rebuild the hydrogen-minimized structure with ff19SB, neutralize it
+#           with counter-ions and solvate it in a truncated octahedral TIP3P
+#           box with a 10 Angstrom buffer between solute and box edge.
+#           The disulfide bonds are declared again because the structure is
+#           rebuilt from a PDB file, which carries no bond information.
+# Run     : tleap -f 04_addWater.in
+# Input   : minH.pdb  (complex_minH.restrt converted with ambpdb)
+# Output  : addWAT.pdb / addWAT.top / addWAT.crd  -  the solvated system used
+#           for all subsequent minimization, equilibration and production runs
+# Note    : The number of Na+ ions is system-specific; it neutralizes the net
+#           charge reported by `charge` in 02_addH_fixssbonds.in.
+# =============================================================================
+
+source leaprc.protein.ff19SB
+source leaprc.water.tip3p
+
+w = loadpdb minH.pdb
+
+# Force disulfide cysteines CYS -> CYX
+set w.AA  name CYX
+set w.BB name CYX
+
+# Create the disulfide bonds
+bond w.AA.SG w.BB.SG
+#bond w.CC.SG w.DD.SG
+
+# Neutralizing counter-ions, then truncated octahedral TIP3P box (10 A buffer)
+addIons    w Na+ 10
+solvateoct w TIP3PBOX 10.0
+
+# Confirm the parameters are complete and the net charge is now zero
+check  w
+charge w
+
+savepdb       w addWAT.pdb
+saveamberparm w addWAT.top addWAT.crd
+quit

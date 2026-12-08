@@ -1,0 +1,12 @@
+#!/bin/bash
+# =============================================================================
+# 06_b_minALL.job  -  queue script for the unrestrained minimization
+# -----------------------------------------------------------------------------
+# Runs 06_a_minALL.in starting from the solvent-minimized coordinates.
+# Output : minALL.out (energies), min_all.restrt (coordinates) - this file is
+#          the -ref structure for all subsequent restrained runs.
+# =============================================================================
+
+pmemd -O -i 06_a_minALL.in -o minALL.out \
+      -p addWAT.top -c minWAT.restrt \
+      -r min_all.restrt -ref minWAT.restrt

@@ -1,0 +1,27 @@
+#!/bin/bash
+# =============================================================================
+# 07_min_heat.qsub  -  staged minimization, heating and equilibration
+# -----------------------------------------------------------------------------
+# Starts from the unrestrained minimization (min_all.restrt from
+# 06_b_minALL.job) and runs the stages in sequence, each restarting from the
+# previous one:
+#   min1  solvent, ions and hydrogens  (solute heavy atoms restrained, 25)
+#   min2  side chains                  (backbone restrained, 25)
+#   min3  everything except C-alpha    (C-alpha restrained, 25)
+#   min4  whole system                 (unrestrained)
+#   heat  10 -> 310 K over 200 ps, NVT (backbone restrained, 5)
+#   eq1   500 ps NPT at 310 K          (backbone restrained, 5)
+#   eq2   500 ps NPT at 310 K          (backbone restrained, 2)
+# All positional restraints are referenced to min_all.restrt.
+# Output : complex_<stage>.mdout / .nc / .rst7 / .mdinfo for each stage;
+#          complex_eq2.rst7 is the starting point for production MD.
+# =============================================================================
+
+cp min_all.restrt complex_ini.rst7
+old=ini
+for name in min1 min2 min3 min4 heat eq1 eq2 ; do
+
+ $AMBERHOME/bin/pmemd.cuda -O -i $name.i -o complex_$name.mdout -p addWAT.top -c complex_$old.rst7 \
+ -ref min_all.restrt -x complex_$name.nc -r complex_$name.rst7 -inf complex_$name.mdinfo
+  old=$name
+done

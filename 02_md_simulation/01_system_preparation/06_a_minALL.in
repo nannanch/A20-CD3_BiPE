@@ -1,0 +1,19 @@
+Minimization of the whole solvated system
+------------------------------------------
+Second minimization: the group input holds no residue selection, so no atoms
+are restrained and solute and solvent relax together. The output,
+min_all.restrt, is the restraint reference for every later heating,
+equilibration and production run.
+
+ &cntrl
+ imin   = 1,       ! energy minimization
+ maxcyc = 3000,    ! total minimization cycles
+ ncyc   = 1500,    ! steepest descent for 1500 cycles, then conjugate gradient
+ ntb    = 1,       ! periodic boundary, constant volume
+ ntr    = 1,       ! restraint flag on, but no atoms selected below
+ cut    = 10       ! non-bonded cutoff (Angstrom); PME beyond
+ /
+Hold the ENZYME fixed
+500.0
+END
+END

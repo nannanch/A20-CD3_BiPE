@@ -1,0 +1,121 @@
+Minimization of hydrogen atoms only (all heavy atoms frozen, vacuum)
+-------------------------------------------------------------------
+Relaxes the hydrogens added by tleap before solvation. ibelly=1 restricts
+movement to the atoms listed in the group input that follows the namelist;
+the FIND / SEARCH blocks select every hydrogen atom type present in the
+system (H, HO, HS, HC, H1, H2, H3, HP, HA, H4, H5 and the numbered variants)
+over residues 1-1467, so that all hydrogens move and all heavy atoms stay
+fixed. Residue range 1-1467 is that of the ternary system; adjust per system.
+
+ &cntrl
+ imin=1,maxcyc=3000,    ! energy minimization, 3000 cycles total
+ ncyc=1000              ! steepest descent for 1000 cycles, then conjugate gradient
+ cut=12.0,              ! non-bonded cutoff (Angstrom)
+ ntpr=5,                ! print energies every 5 cycles
+ ntb=0,ibelly=1,        ! no periodic boundary (vacuum); move only belly atoms
+ &end
+
+group input:select H
+FIND
+*   H    *   *
+SEARCH
+RES 1 1467 
+FIND
+*   HO   *   *
+SEARCH
+RES 1 1467 
+FIND
+*   HS   *   *
+SEARCH
+RES 1 1467 
+FIND
+*   HC   *   *
+SEARCH
+RES 1 1467
+FIND
+*   H1   *   *
+SEARCH
+RES 1 1467 
+FIND
+*   H2   *   *
+SEARCH
+RES 1 1467
+FIND
+*   H3   *   *
+SEARCH
+RES 1 1467 
+FIND
+*   HP   *   *
+SEARCH
+RES 1 1467
+FIND
+*   HA   *   *
+SEARCH
+RES 1 1467
+FIND
+*   H4   *   *
+SEARCH
+RES 1 1467
+FIND
+*   H5   *   *
+SEARCH
+RES 1 1467 
+FIND
+*   HA1   *   *
+SEARCH
+RES 1 1467 
+FIND
+*  HA2  *    *
+SEARCH
+RES 1 1467
+FIND
+*  HG1  *    *
+SEARCH
+RES 1 1467
+FIND
+*  HG2  *    *
+SEARCH
+RES 1 1467
+FIND
+*  HG3  *    *
+SEARCH
+RES 1 1467
+FIND
+*  HG4  *    *
+SEARCH
+RES 1 1467
+FIND
+*  HB2  *    *
+SEARCH
+RES 1 1467
+FIND
+*  HB  *    *
+SEARCH
+RES 1 1467
+FIND
+*  H2O  *    *
+SEARCH
+RES 1 1467
+FIND
+*  H3O  *    *
+SEARCH
+RES 1 1467
+FIND
+*  HG3  *    *
+SEARCH
+RES 1 1467
+FIND
+*  H6O  *    *
+SEARCH
+RES 1 1467
+FIND
+*  H61  *    *
+SEARCH
+RES 1 1467
+FIND
+*  H62  *    *
+SEARCH
+RES 1 1467
+END
+END
+

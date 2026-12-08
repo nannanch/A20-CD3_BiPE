@@ -1,0 +1,34 @@
+# =============================================================================
+# strip_okt3.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : STEP 0 of the PCA. Reduce the production trajectory of one state to
+#           the C-alpha atoms of the OKT3 scFv arm, residues 29-268, over the 50-200 ns window
+#           (frames 5001-20000), and fit every frame to the first frame.
+#           Because the same C-alpha set is kept for each of the four states,
+#           the resulting trajectories can be pooled in a single PCA.
+# Run     : cpptraj -i strip_okt3.in
+# Input   : stripped.addWAT.top, sum_MD.nc   (run inside each state directory)
+# Output  : okt3_<state>.stripped.addWAT.top  C-alpha-only topology
+#           okt3_<state>.nc                   C-alpha-only trajectory
+# Note    : Run once per state; uncomment the matching outprefix / trajout pair
+#           for apo, cd3, integrin or ternary.
+# =============================================================================
+
+parm stripped.addWAT.top
+trajin sum_MD.nc 5001 20000 1
+autoimage
+
+# the OKT3 scFv arm, residues 29-268
+strip !(:29-268@CA) outprefix okt3_apo
+#strip !(:29-268@CA) outprefix okt3_cd3
+#strip !(:29-268@CA) outprefix okt3_integrin
+#strip !(:29-268@CA) outprefix okt3_ternary
+
+rms first @CA
+
+trajout okt3_apo.nc netcdf
+#trajout okt3_cd3.nc netcdf
+#trajout okt3_integrin.nc netcdf
+#trajout okt3_ternary.nc netcdf
+
+run

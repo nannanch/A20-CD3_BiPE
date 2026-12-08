@@ -1,0 +1,39 @@
+# =============================================================================
+# 07_interface_truncation.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Residue list for the interface-truncated systems used in the
+#           normal-mode entropy calculation. The truncation radius is a swept
+#           parameter: the entropy is evaluated at 5, 8, 10, 12 and 15
+#           Angstrom, holding the frame set, minimization tolerance and cycle
+#           limit constant so that the radius is the only variable. Run once per
+#           radius, changing only the `distance` value below.
+# Run     : cpptraj -i 06_interface_truncation.in
+# Input   : stripped.addWAT.top, mmpbsa_150_200.nc
+# Output  : interface_residues.dat, interface_summary.dat
+#           08_get_interface.sh then collapses the residue list into the cpptraj
+#           masks used to truncate the complex for the entropy step.
+# Note    : ALL ATOMS, deliberately. This step selects a REGION to truncate for
+#           the entropy calculation rather than counting contacts, and at a
+#           radius of 10 Angstrom the roughly 1 Angstrom reach of a hydrogen is
+#           immaterial to which residues are retained. The contact counts and
+#           contact patches use heavy atoms only; see README.md.
+#           The masks below are those of the CD3e binary system (BiPE 1-290,
+#           CD3e 291-380). CD3e is numbered 291-380 only in topologies where
+#           the integrin is absent; in the full ternary complex the integrin
+#           occupies 291-1377 and CD3e 1378-1467. See README.md section 1.
+#
+# Absolute entropies plateau from 10 Angstrom onward, but the ternary-minus-
+# binary differences on which any thermodynamic comparison would rest do not.
+# The entropic term is therefore reported as a convergence benchmark and is not
+# used quantitatively anywhere in the paper.
+# =============================================================================
+
+parm stripped.addWAT.top
+trajin mmpbsa_150_200.nc
+
+nativecontacts name BiPE_antigen :1-290 :291-380 \
+   distance 10.0 \           # also run at 5.0, 8.0, 12.0 and 15.0
+   byresidue out interface_residues.dat \
+   resout interface_summary.dat
+run
+quit

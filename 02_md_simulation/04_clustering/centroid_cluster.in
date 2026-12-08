@@ -1,0 +1,55 @@
+# =============================================================================
+# centroid_cluster.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Conformational clustering of BiPE over the 50-200 ns equilibrated window
+#           of the production run to extract representative structures for 
+#           each populated conformational state.
+# Method  : Hierarchical agglomerative clustering with average linkage,
+#           stopping when the closest two clusters are further apart than
+#           epsilon = 2.0 Angstrom. The distance metric is best-fit C-alpha
+#           RMSD over BiPE residues 1-290. `sieve 10 random` clusters a random
+#           one-in-ten subset of frames first and then assigns the remaining
+#           frames to the nearest cluster. The sieve seed is set explicitly so
+#           that the run is reproducible. The clustering was performed twice per
+#           system, changing `sieveseed` only; agreement between the two
+#           establishes that the ensemble description does not depend on which
+#           frames seed the sieve. These are independent seeds applied to one
+#           trajectory and are NOT independent simulation replicates.
+# Run     : cpptraj -i centroid_cluster.in
+# Input   : stripped.addWAT.top, sum_MD.nc
+# Output  : cluster_assignments.dat  cluster number per frame
+#           cluster_summary.txt      size, fraction and centroid of each cluster
+#           cluster_info.txt         clustering parameters and statistics
+#           cluster_centroids.pdb.c0, .c1, ...  representative structures
+# =============================================================================
+
+parm stripped.addWAT.top
+
+# ---- Load only equilibrated frames ----
+# Full MD trajectory (choose 50-200 ns trajectory)
+trajin sum_MD.nc 5000 20000 10
+
+# ---- Fix PBC imaging BEFORE stripping solvent ----
+autoimage
+
+# ---- Strip solvent/ions for clustering speed ----
+# (not needed here: sum_MD.nc / mmpbsa_150_200.nc are already solvent-free)
+#strip :WAT,Na+,Cl-
+
+# ---- Align all frames to remove global motion ----
+# Alignment mask matched to the clustering metric below (C-alpha, 1-290)
+rms first :1-290@CA
+
+# ---- Clustering ----
+# hieragglo is common + interpretable; epsilon = cluster tightness in Angstrom
+# sieve speeds up by clustering a one-in-ten random subset; sieveseed fixes it
+cluster hieragglo averagelinkage epsilon 2.0 \
+  rms :1-290@CA \
+  sieve 10 random sieveseed 1 \   # second run used a different seed
+  out cluster_assignments.dat \
+  summary cluster_summary.txt \
+  info cluster_info.txt \
+  repout cluster_centroids.pdb repfmt pdb
+
+run
+quit

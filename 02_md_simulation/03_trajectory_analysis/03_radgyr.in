@@ -1,0 +1,26 @@
+# =============================================================================
+# 03_radgyr.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Radius of gyration time series over the 200 ns production run, measured
+#           against the energy-minimized starting structure.
+# Run     : cpptraj -i 03_radgyr.in
+# Input   : stripped.addWAT.top, sum_MD.nc
+# Output  : all_200ns.dat  (Angstrom; one column per rms command, in order)
+# Note    : Masks are those of the ternary system (BiPE 1-290, integrin avb6 291-1377,
+#           CD3e 1378-1467); see README.md for the other systems.
+# =============================================================================
+
+parm stripped.addWAT.top
+
+trajin sum_MD.nc
+
+#Re-image periodic boundary conditions (PBC) and centers your primary solute molecule
+autoimage
+
+#Measure BiPE radius of gyration with @CA atom selection
+radgyr :1-290@CA   out rg_BiTE.dat
+#radgyr :291-1377@CA   out rg_Antigen.dat
+
+run
+
+quit

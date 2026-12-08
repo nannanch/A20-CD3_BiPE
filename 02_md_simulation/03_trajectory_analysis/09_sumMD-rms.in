@@ -1,0 +1,28 @@
+# =============================================================================
+# 08_sumMD-rms.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Write a reduced, re-centerd copy of the production trajectory in
+#           Amber mdcrd format. Every 10th frame of the first 50,000 frames is
+#           kept, which gives a lighter file for visualization and for tools
+#           that do not read NetCDF.
+# Run     : cpptraj -i 08_sumMD-rms.in
+# Input   : stripped.addWAT.top, sum_MD.nc
+# Output  : sum_MD.mdcrd
+# =============================================================================
+
+#Read in the trajectory file
+# starting at 1
+# 100 total snapshots
+# consider each one
+
+parm stripped.addWAT.top
+
+trajin sum_MD.nc 1 50000 10
+
+#strip :WAT,Na+ outprefix stripped
+center origin :1-1467
+image origin center familiar
+
+trajout sum_MD.mdcrd
+
+go

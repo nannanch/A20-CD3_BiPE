@@ -1,0 +1,26 @@
+# =============================================================================
+# 04_contact_5.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Heavy-atom contacts within 5.0 Angstrom between BiPE and its
+#           antigens across the production run. Contacts also present in the
+#           reference (minimized) structure are counted as native, the rest as
+#           non-native; `mindist` and `maxdist` report the closest and furthest
+#           contact distance per frame.
+# Run     : cpptraj -i 04_contact_5.in
+# Input   : stripped.addWAT.top, sum_MD.nc, ref-complex.rst7
+# Output  : numcontacts_5.dat  native / non-native contact counts per frame
+#           contacts_5.dat     per-contact list with occupancy
+#           contact_5.pdb      contact frequency written to the B-factor column
+# Note    : Masks are those of the ternary system; `&!@H=` excludes hydrogens.
+# =============================================================================
+
+parm  stripped.addWAT.top
+trajin sum_MD.nc
+
+autoimage
+
+reference ref-complex.rst7
+
+nativecontacts :1-290&!@H= :291-1467&!@H= writecontacts contacts_5.dat out numcontacts_5.dat reference distance 5.0 mindist maxdist contactpdb contact_5.pdb
+
+run

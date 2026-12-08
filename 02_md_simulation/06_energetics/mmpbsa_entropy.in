@@ -1,0 +1,41 @@
+Input file for running PB and GB
+#
+# Normal-mode (NMODE) conformational entropy on the interface-truncated
+# system. Normal-mode analysis of the whole complex is not tractable, so the
+# calculation is run on the system reduced to the interface residues
+# identified by 03_trajectory_analysis/06_interface10A.in; truncation
+# renumbers the residues consecutively, which is why the masks below differ
+# from those in mmpbsa_enthalpy.in. Each snapshot is minimized in GB implicit
+# solvent before its normal modes are computed, so the NMODE interval is much
+# coarser than the interval used for the enthalpic term.
+#
+# Masks shown are for a truncated system of 273 residues (BiPE interface
+# 1-99, antigen interface 100-273); these counts come from
+# interface_report.txt and differ per system.
+#
+
+&general
+  startframe=1,			# first frame of the trajectory supplied with -y
+  endframe=5000,		# last frame
+  interval=50,			# use every 50th frame -> 100 snapshots
+  receptor_mask=":100-273",	# truncated Antigen residues range
+  ligand_mask=":1-99",		# truncated BiPE residues range
+  strip_mask=:WAT:Cl-:Na+,	# solvent and ions removed before the calculation
+  verbose=1,			# prints all energy terms for the complex, receptor, and ligand, along with the differences
+  entropy=1,			# entropy taken from the &nmode block below
+/
+&gb
+  igb=2,			# generalized Born model used for the minimization
+  surften=0.0072,		# surface tension coefficient (kcal/mol/A^2)
+  surfoff=0.0,			# surface offset of the non-polar term (kcal/mol)
+  saltcon=0.15			# salt concentration (M)
+/
+&nmode
+  nmstartframe=1,		# nmode calculation starts from frame 1 defined in &general
+  nmendframe=100,		# last frame
+  nminterval=1,			# use every 1st frame -> 100 snapshots
+  nmode_igb=1,			# GB model for the pre-normal-mode minimization
+  nmode_istrng=0.15,		# ionic strength (M) for that minimization
+  drms=0.0005,			# convergence energy criterion ; threshold for the gradient of potential energy (kcal/mol/A) 
+  maxcyc=10000,			# maximum cycles of minimization
+/

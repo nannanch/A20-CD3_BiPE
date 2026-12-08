@@ -1,0 +1,49 @@
+# =============================================================================
+# 10_arm_separation.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Distance between the two binding arms, and the span of the linker
+#           that joins them, every frame. This is the measurement behind
+#           Figure 4A and the mechanism it supports: an eight-residue linker
+#           too short to hold the scFv away from the integrin surface when only
+#           the peptide is engaged.
+# Run     : cpptraj -i 10_arm_separation.in
+#           Run once per system, changing the topology, trajectory, reference
+#           and output names. Also runs under cpptraj.MPI, which parallelizes
+#           over frames.
+# Note    : ALL ATOMS, deliberately. Unlike the contact counts and the contact
+#           patches, which use heavy atoms only, the quantity reported here is
+#           a closest approach between the two arms. Steric contact is made by
+#           whichever atom is nearest, hydrogens included, so excluding them
+#           would overstate the separation by about 1 Angstrom. The `distance`
+#           keyword below classifies contact pairs and does not affect the
+#           minimum-distance series that Figure 4A plots.
+# Input   : <system>.top, <system>_prod.nc, <system>_ref.rst7
+# Output  : armsep_<system>.dat     native and non-native contacts, minimum and
+#                                   maximum A20-to-scFv heavy-atom distance
+#           linkerspan_<system>.dat Ca of residue 20 to Ca of residue 29
+#           linkerself_<system>.dat Ca of residue 21 to Ca of residue 28
+#
+# NOTE ON THE REFERENCE. A reference structure is given explicitly rather than
+# with the `first` keyword. Under MPI each rank reads a different chunk of the
+# trajectory, so "first frame" is ambiguous; an explicit reference is
+# unambiguous and makes the three systems comparable to one another. mindist
+# and maxdist are computed over all mask1 x mask2 pairs and are therefore
+# recorded even in frames where no pair falls inside the contact criterion.
+# =============================================================================
+
+parm      ternary.top
+reference ternary_ref.rst7 [ref]
+trajin    ternary_prod.nc 1 last 1
+autoimage anchor :1-290
+
+nativecontacts (:1-20) (:29-268) \
+    out      armsep_ternary.dat \
+    mindist maxdist \
+    distance 5.0 \
+    ref [ref]
+
+distance linkerspan :20@CA :29@CA out linkerspan_ternary.dat
+distance linkerself :21@CA :28@CA out linkerself_ternary.dat
+
+run
+quit

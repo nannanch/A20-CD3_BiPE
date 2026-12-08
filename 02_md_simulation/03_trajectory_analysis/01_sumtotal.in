@@ -1,0 +1,134 @@
+# =============================================================================
+# 01_sumtotal.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Concatenate the 100 production segments into one 200 ns trajectory,
+#           remove the solvent and counter-ions, re-image the solute and write
+#           the dry topology, the summed trajectory and the reference structure
+#           used by all later analyses.
+# Run     : cpptraj -i 01_sumtotal.in
+# Input   : addWAT.top, complex_md1.nc ... complex_md100.nc, min_all.restrt
+# Output  : stripped.addWAT.top  dry topology (written by `strip outprefix`)
+#           sum_MD.nc            200 ns solute-only trajectory, 20,000 frames
+#           ref-complex.rst7     minimized structure, solute only (RMSD reference)
+# Note    : Residue range 1-1467 is that of the ternary system; adjust per system.
+# =============================================================================
+
+parm  addWAT.top
+
+trajin complex_md1.nc
+trajin complex_md2.nc
+trajin complex_md3.nc
+trajin complex_md4.nc
+trajin complex_md5.nc
+trajin complex_md6.nc
+trajin complex_md7.nc
+trajin complex_md8.nc
+trajin complex_md9.nc
+trajin complex_md10.nc
+trajin complex_md11.nc
+trajin complex_md12.nc
+trajin complex_md13.nc
+trajin complex_md14.nc
+trajin complex_md15.nc
+trajin complex_md16.nc
+trajin complex_md17.nc
+trajin complex_md18.nc
+trajin complex_md19.nc
+trajin complex_md20.nc
+trajin complex_md21.nc
+trajin complex_md22.nc
+trajin complex_md23.nc
+trajin complex_md24.nc
+trajin complex_md25.nc
+trajin complex_md26.nc
+trajin complex_md27.nc
+trajin complex_md28.nc
+trajin complex_md29.nc
+trajin complex_md30.nc
+trajin complex_md31.nc
+trajin complex_md32.nc
+trajin complex_md33.nc
+trajin complex_md34.nc
+trajin complex_md35.nc
+trajin complex_md36.nc
+trajin complex_md37.nc
+trajin complex_md38.nc
+trajin complex_md39.nc
+trajin complex_md40.nc
+trajin complex_md41.nc
+trajin complex_md42.nc
+trajin complex_md43.nc
+trajin complex_md44.nc
+trajin complex_md45.nc
+trajin complex_md46.nc
+trajin complex_md47.nc
+trajin complex_md48.nc
+trajin complex_md49.nc
+trajin complex_md50.nc
+trajin complex_md51.nc
+trajin complex_md52.nc
+trajin complex_md53.nc
+trajin complex_md54.nc
+trajin complex_md55.nc
+trajin complex_md56.nc
+trajin complex_md57.nc
+trajin complex_md58.nc
+trajin complex_md59.nc
+trajin complex_md60.nc
+trajin complex_md61.nc
+trajin complex_md62.nc
+trajin complex_md63.nc
+trajin complex_md64.nc
+trajin complex_md65.nc
+trajin complex_md66.nc
+trajin complex_md67.nc
+trajin complex_md68.nc
+trajin complex_md69.nc
+trajin complex_md70.nc
+trajin complex_md71.nc
+trajin complex_md72.nc
+trajin complex_md73.nc
+trajin complex_md74.nc
+trajin complex_md75.nc
+trajin complex_md76.nc
+trajin complex_md77.nc
+trajin complex_md78.nc
+trajin complex_md79.nc
+trajin complex_md80.nc
+trajin complex_md81.nc
+trajin complex_md82.nc
+trajin complex_md83.nc
+trajin complex_md84.nc
+trajin complex_md85.nc
+trajin complex_md86.nc
+trajin complex_md87.nc
+trajin complex_md88.nc
+trajin complex_md89.nc
+trajin complex_md90.nc
+trajin complex_md91.nc
+trajin complex_md92.nc
+trajin complex_md93.nc
+trajin complex_md94.nc
+trajin complex_md95.nc
+trajin complex_md96.nc
+trajin complex_md97.nc
+trajin complex_md98.nc
+trajin complex_md99.nc
+trajin complex_md100.nc
+
+# Strip the solvent and ions; `outprefix` writes the matching dry topology
+strip :WAT,Na+,Cl- outprefix stripped
+# Center the solute at the origin and re-image so that no molecule is split
+center origin :1-1467
+image origin center familiar
+autoimage familiar
+trajout sum_MD.nc NetCDF
+run
+
+# ---- Reference structure for RMSD: the minimized system, solvent removed ----
+clear trajin trajout
+trajin min_all.restrt
+strip :WAT,Na+,Cl-
+trajout ref-complex.rst7
+run
+

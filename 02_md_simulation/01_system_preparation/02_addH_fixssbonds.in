@@ -1,0 +1,35 @@
+# =============================================================================
+# 02_addH_fixssbonds.in  -  tleap
+# -----------------------------------------------------------------------------
+# Purpose : Parameterize the AlphaFold 3 model with the AMBER ff19SB protein
+#           force field. Missing hydrogens are added by tleap, the cysteines
+#           involved in disulfides are renamed CYX so that the CYX template
+#           (no thiol hydrogen) is used, and the SG-SG bonds are created
+#           explicitly. The resulting vacuum topology is used for the
+#           hydrogen-only minimization in 03_a_minH.in.
+# Run     : tleap -f 02_addH_fixssbonds.in
+# Input   : BiPE_antigen.pdb
+# Output  : complex_addH.pdb / complex_addH.top / complex_addH.crd
+# Note    : The residue numbers in `set` and `bond` are system-specific and are
+#           taken from the disulfides confirmed in 01_check_ssbond.in.
+# =============================================================================
+
+source leaprc.protein.ff19SB
+
+w = loadpdb BiPE_antigen.pdb
+
+# Force disulfide cysteines CYS -> CYX
+set w.AA  name CYX
+set w.BB name CYX
+
+# Create the disulfide bonds
+bond w.AA.SG w.BB.SG
+#bond w.CC.SG w.DD.SG
+
+# Report missing parameters / bad contacts, then the net charge of the system
+check  w
+charge w
+
+savepdb       w complex_addH.pdb
+saveamberparm w complex_addH.top complex_addH.crd
+quit

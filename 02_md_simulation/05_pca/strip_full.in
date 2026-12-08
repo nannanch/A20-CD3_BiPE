@@ -1,0 +1,34 @@
+# =============================================================================
+# strip_full.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : STEP 0 of the PCA. Reduce the production trajectory of one state to
+#           the C-alpha atoms of the BiPE core, residues 1-268 (Myc+His tag 269-290 excluded), over the 50-200 ns window
+#           (frames 5001-20000), and fit every frame to the first frame.
+#           Because the same C-alpha set is kept for each of the four states,
+#           the resulting trajectories can be pooled in a single PCA.
+# Run     : cpptraj -i strip_full.in
+# Input   : stripped.addWAT.top, sum_MD.nc   (run inside each state directory)
+# Output  : full_<state>.stripped.addWAT.top  C-alpha-only topology
+#           full_<state>.nc                   C-alpha-only trajectory
+# Note    : Run once per state; uncomment the matching outprefix / trajout pair
+#           for apo, cd3, integrin or ternary.
+# =============================================================================
+
+parm stripped.addWAT.top
+trajin sum_MD.nc 5001 20000 1
+autoimage
+
+# the BiPE core, residues 1-268 (Myc+His tag 269-290 excluded)
+strip !(:1-268@CA) outprefix full_apo
+#strip !(:1-268@CA) outprefix full_cd3
+#strip !(:1-268@CA) outprefix full_integrin
+#strip !(:1-268@CA) outprefix full_ternary
+
+rms first @CA
+
+trajout full_apo.nc netcdf
+#trajout full_cd3.nc netcdf
+#trajout full_integrin.nc netcdf
+#trajout full_ternary.nc netcdf
+
+run

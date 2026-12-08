@@ -1,0 +1,64 @@
+# =============================================================================
+# 11_contact_patches.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Residue-level contact maps for each BiPE segment against the
+#           integrin ectodomain, the basis of Figure 4B and Table S3. A contact
+#           patch is defined as every antigen residue the segment approaches
+#           within 5 Angstrom at ANY point in the trajectory, so no occupancy
+#           threshold is imposed and the definition carries no free parameter.
+#
+#           HEAVY ATOMS ONLY. The `&!@H=` term on both masks restricts the
+#           analysis to heavy atoms, the same convention used by 04_contact_5.in
+#           for the Figure 3E contact counts, so that "within 5 Angstrom" means
+#           one thing throughout the paper. Hydrogens sit on residue exteriors
+#           and extend the effective reach by about 1 Angstrom; including them
+#           adds 14 to 33 percent more residues at the patch rim and inflates
+#           per-frame contact counts roughly fivefold.
+#
+#           `savenonnative` is what makes that definition possible: without it
+#           only contacts present in the reference frame are tracked, and the
+#           patch would be the reference frame's contacts rather than the
+#           trajectory's.
+#
+# MUST RUN SERIALLY. cpptraj.MPI refuses savenonnative:
+#     "Error: Saving non-native contact data not yet supported for MPI"
+# Use the serial or OpenMP build. The scFv mask against the full ectodomain is
+# the expensive one; a stride there is acceptable provided both states use the
+# same stride, since the comparison between states is what the paper reports.
+#
+# DO NOT add a distance-based term to the integrin mask. Such masks are
+# evaluated once against the reference frame, and in the ternary complex the
+# scFv only reaches its site on beta-6 after about 41 ns, roughly 50 Angstrom
+# from where it starts. A reference-frame shell excludes the very region being
+# measured and silently returns zero contacts.
+#
+# Run     : cpptraj -i 11_contact_patches.in
+#           Run once per system, changing the topology, trajectory, reference
+#           and output names. Only the binary integrin and ternary complexes
+#           contain integrin and so only those two apply.
+# Input   : <system>.top, <system>_prod.nc, <system>_ref.rst7
+# Output  : <system>_<segment>_byres.dat   engaged residue pairs and occupancy
+#           <system>_<segment>_integrin.dat per-frame contact counts
+# =============================================================================
+
+parm      ternary.top
+reference ternary_ref.rst7 [ref]
+trajin    ternary_prod.nc 1 last 2
+autoimage anchor :1-290
+
+# A20FMDV2 peptide against the integrin ectodomain
+nativecontacts :1-20&!@H= :291-1377&!@H= byresidue distance 5.0 ref [ref] savenonnative \
+    out    ternary_A20_integrin.dat \
+    resout ternary_A20_byres.dat
+
+run
+clear trajin
+trajin    ternary_prod.nc 1 last 10
+
+# OKT3 scFv against the same ectodomain: the cross-control
+nativecontacts :29-268&!@H= :291-1377&!@H= byresidue distance 5.0 ref [ref] savenonnative \
+    out    ternary_OKT3_integrin.dat \
+    resout ternary_OKT3_byres.dat
+
+run
+quit

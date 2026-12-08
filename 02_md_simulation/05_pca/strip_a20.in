@@ -1,0 +1,34 @@
+# =============================================================================
+# strip_a20.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : STEP 0 of the PCA. Reduce the production trajectory of one state to
+#           the C-alpha atoms of the A20 arm, residues 1-20, over the 50-200 ns window
+#           (frames 5001-20000), and fit every frame to the first frame.
+#           Because the same C-alpha set is kept for each of the four states,
+#           the resulting trajectories can be pooled in a single PCA.
+# Run     : cpptraj -i strip_a20.in
+# Input   : stripped.addWAT.top, sum_MD.nc   (run inside each state directory)
+# Output  : a20_<state>.stripped.addWAT.top  C-alpha-only topology
+#           a20_<state>.nc                   C-alpha-only trajectory
+# Note    : Run once per state; uncomment the matching outprefix / trajout pair
+#           for apo, cd3, integrin or ternary.
+# =============================================================================
+
+parm stripped.addWAT.top
+trajin sum_MD.nc 5001 20000 1
+autoimage
+
+# the A20 arm, residues 1-20
+strip !(:1-20@CA) outprefix a20_apo
+#strip !(:1-20@CA) outprefix a20_cd3
+#strip !(:1-20@CA) outprefix a20_integrin
+#strip !(:1-20@CA) outprefix a20_ternary
+
+rms first @CA
+
+trajout a20_apo.nc netcdf
+#trajout a20_cd3.nc netcdf
+#trajout a20_integrin.nc netcdf
+#trajout a20_ternary.nc netcdf
+
+run

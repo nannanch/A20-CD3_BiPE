@@ -1,0 +1,23 @@
+# =============================================================================
+# 05_hbond.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Hydrogen bond analysis across the production run. Intramolecular
+#           hydrogen bonds are excluded (`nointramol`), so only hydrogen bonds
+#           between separate molecules are counted, using a 3.5 Angstrom
+#           donor-acceptor distance and a 120 degree cutoff angle.
+# Run     : cpptraj -i 05_hbond.in
+# Input   : stripped.addWAT.top, sum_MD.nc
+# Output  : nhb_all.dat    number of hydrogen bonds per frame
+#           avghb_all.dat  per-hydrogen-bond average distance, angle, occupancy
+# Note    : This analysis is not reported in the manuscript; the file is
+#           included only for completeness of the analysis pipeline.
+# =============================================================================
+
+#Hbond analysis with cpptraj
+#Load topology and trajectory
+parm    stripped.addWAT.top
+trajin  sum_MD.nc
+
+# All solute-solute and solute-solvent hydrogen bonds + water bridges.
+
+hbond :1-1467 nointramol dist 3.5 angle 120.0 out nhb_all.dat avgout avghb_all.dat

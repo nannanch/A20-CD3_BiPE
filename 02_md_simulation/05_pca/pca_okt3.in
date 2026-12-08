@@ -1,0 +1,40 @@
+# ============================================================================
+# pca_okt3.in  -  cpptraj
+# ----------------------------------------------------------------------------
+# Purpose : Combined Cartesian PCA of the OKT3 scFv arm (residues 29-268) across the four binding
+#           states (apo, CD3e-bound, integrin-bound, ternary). All four
+#           C-alpha trajectories are loaded under their own topologies, fitted
+#           to a common reference and pooled into one coordinate set, so that
+#           a single covariance matrix and one set of eigenvectors describe
+#           every state and the projections are directly comparable.
+# Run     : cpptraj -i pca_okt3.in
+# Input   : okt3_<state>.stripped.addWAT.top and okt3_<state>.nc
+#           for the four states (from strip_okt3.in)
+# Output  : pca_evecs_okt3.dat  first 20 eigenvalues and eigenvectors
+#           pca_projections_okt3.dat  projection of every frame onto PC1 and PC2;
+#           frames run in the order apo, cd3, integrin, ternary
+#           (15,000 frames per state)
+# Next    : fel_from_pca.py converts the projections into free energy surfaces
+# ============================================================================
+
+parm okt3_apo.stripped.addWAT.top	[apo]
+parm okt3_cd3.stripped.addWAT.top	[cd3]
+parm okt3_integrin.stripped.addWAT.top	[integrin]
+parm okt3_ternary.stripped.addWAT.top	[ternary]
+
+trajin okt3_apo.nc			parm [apo]
+trajin okt3_cd3.nc			parm [cd3]
+trajin okt3_integrin.nc			parm [integrin]
+trajin okt3_ternary.nc			parm [ternary]
+
+# Fit every frame to the first frame, then pool all frames into one data set
+rms first
+createcrd combined
+run
+
+# Covariance matrix of the pooled C-alpha coordinates, then its eigenvectors
+crdaction combined matrix covar name pca_covar
+runanalysis diagmatrix pca_covar out pca_evecs_okt3.dat vecs 20 name pca_evecs
+# Project each frame onto the first two principal components
+crdaction combined projection pca_proj modes pca_evecs beg 1 end 2 out pca_projections_okt3.dat
+run

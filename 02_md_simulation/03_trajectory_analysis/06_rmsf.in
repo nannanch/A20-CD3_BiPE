@@ -1,0 +1,24 @@
+# =============================================================================
+# 06_rmsf.in  -  cpptraj
+# -----------------------------------------------------------------------------
+# Purpose : Atomic positional fluctuations (RMSF) over the production run.
+#           The first command averages the backbone atoms of each residue and
+#           converts the fluctuation to a B-factor, giving a per-residue
+#           flexibility profile; the second reports the fluctuation of every
+#           atom without averaging.
+# Run     : cpptraj -i 06_rmsf.in
+# Input   : stripped.addWAT.top, sum_MD.nc
+# Output  : rmsf.dat             per-residue RMSF (Angstrom)
+#           backbone-atoms.dat   per-atom RMSF (Angstrom)
+#	    betaf.dat		 per-atom B-factor (A^2)
+# =============================================================================
+
+parm  stripped.addWAT.top
+
+trajin  sum_MD.nc
+
+atomicfluct out rmsf.dat byres
+atomicfluct out backbone-atoms.dat
+
+atomicfluct out betaf.dat bfactor
+

@@ -1,0 +1,13 @@
+#!/bin/bash
+# =============================================================================
+# 05_b_minWAT.job  -  queue script for the solvent minimization
+# -----------------------------------------------------------------------------
+# Runs 05_a_minWAT.in on the solvated system. The restraint reference (-ref)
+# is the solvated starting structure, so the solute is held at its tleap
+# geometry while the water relaxes.
+# Output : minWAT.out (energies), minWAT.restrt (coordinates)
+# =============================================================================
+
+pmemd -O -i 05_a_minWAT.in -o minWAT.out \
+      -p addWAT.top -c addWAT.crd \
+      -r minWAT.restrt -ref addWAT.crd

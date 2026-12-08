@@ -1,0 +1,34 @@
+#!/bin/bash
+# =============================================================================
+# 08_runMD.qsub  -  200 ns production MD
+# -----------------------------------------------------------------------------
+# Runs the production trajectory as 100 consecutive 2 ns segments (md1 ...
+# md100), each restarting from the previous one. The first segment restarts
+# from the end of equilibration (complex_eq2.rst7). With ntwx=5000 in md.i
+# each segment writes 200 frames at 10 ps, giving 20,000 frames / 200 ns per
+# system.
+#
+# The run was carried out in batches on the queue: to resume after an
+# interruption, set `old` to the last completed segment and remove the
+# segments already finished from the `for` list below.
+#
+# Output : complex_md<N>.mdout / .nc / .rst7 / .mdinfo for each segment
+# =============================================================================
+
+old=eq2
+for name in \
+ md1 md2 md3 md4 md5 md6 md7 md8 md9 md10 \
+ md11 md12 md13 md14 md15 md16 md17 md18 md19 md20 \
+ md21 md22 md23 md24 md25 md26 md27 md28 md29 md30 \
+ md31 md32 md33 md34 md35 md36 md37 md38 md39 md40 \
+ md41 md42 md43 md44 md45 md46 md47 md48 md49 md50 \
+ md51 md52 md53 md54 md55 md56 md57 md58 md59 md60 \
+ md61 md62 md63 md64 md65 md66 md67 md68 md69 md70 \
+ md71 md72 md73 md74 md75 md76 md77 md78 md79 md80 \
+ md81 md82 md83 md84 md85 md86 md87 md88 md89 md90 \
+ md91 md92 md93 md94 md95 md96 md97 md98 md99 md100 ; do
+
+ $PMEMDHOME/bin/pmemd.cuda -O -i md.i -o complex_$name.mdout -p addWAT.top -c complex_$old.rst7 \
+ -ref min_all.restrt -x complex_$name.nc -r complex_$name.rst7 -inf complex_$name.mdinfo
+ old=$name
+ done
