@@ -1,4 +1,4 @@
-# An avb6-directed bispecific protein engager for nasopharyngeal carcinoma
+# An avb6-Directed Bispecific Protein Engager for Nasopharyngeal Carcinoma
 
 Analysis code and source data for the accompanying paper.
 
