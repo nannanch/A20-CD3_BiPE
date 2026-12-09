@@ -428,16 +428,17 @@ the domain as a whole. It concentrates in three discrete segments.
 | Fig. 3C (top) | `03_trajectory_analysis/02_rmsd.in` |
 | Fig. 3C (middle) | `03_trajectory_analysis/04_contact_5.in` |
 | Fig. 3C (bottom) | `03_trajectory_analysis/05_hbond.in` |
-| Fig. 4A | `03_trajectory_analysis/11_arm_separation.in` |
+| Fig. 4A | `03_trajectory_analysis/10_arm_separation.in` |
 | Fig. 4B, Table S3 | `03_trajectory_analysis/11_contact_patches.in` |
-| Fig. 4C to 4F, Table S5 | `06_energetics/mmpbsa_segments.in` |
+| Fig. 4C to 4D, Table S5 | `06_energetics/mmpbsa_segments.in` |
 | Fig. 5A | `03_trajectory_analysis/06_rmsf.in` |
 | Fig. 5B, S9, S10 | `05_pca/`, then `07_python_analysis/fel_from_pca.py` |
 | Fig. S3, Table S2 | `04_clustering/centroid_cluster.in` |
-| Fig. S4, Table S4 | `06_energetics/mmpbsa_enthalpy.in` |
+| Fig. S4, S5, Table S4 | `06_energetics/mmpbsa_enthalpy.in` |
+| Fig. S6 | `03_trajectory_analysis/11_contact_patches.in`, then `06_energetics/mmpbsa_entropy.in` |
 | Fig. S7 | `03_trajectory_analysis/06_interface_truncation.in`, then `06_energetics/mmpbsa_entropy.in` |
 | Fig. S8 | `06_energetics/mmpbsa_enthalpy.in`, the `&decomp` block |
-| Fig. S11 | `07_python_analysis/dccm.py` |
+| Fig. S9 | `07_python_analysis/dccm.py` |
 
 ## 5. What is not included, and why
 
