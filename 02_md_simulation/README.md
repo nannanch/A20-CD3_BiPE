@@ -199,9 +199,7 @@ will need editing for yours.
 | `09_sumMD-rms.in` | reduced, re-centered copy of the production trajectory in Amber mdcrd format | Primary Visualization |
 | `10_arm_separation.in` | A20-to-scFv distance and linker span, in every frame | Fig. 4A |
 | `11_contact_patches.in` | residue-level contact maps, one per segment | Fig. 4B, Table S3 |
-| `12a_contact_5_segments_ternary.in` | linker and tag contacts against both antigens, ternary | Fig. 4C |
-| `12b_contact_5_segments_binary_integrin.in` | the same two segments against the integrin, binary | Fig. 4C |
-| `12c_contact_5_segments_binary_cd3.in` | the same two segments against CD3e, binary | Fig. 4C |
+| `12_contact_5_segments.in` | linker and tag contacts against both antigens | Fig. 4C |
 
 **How contacts are counted, and why it matters.** Every contact in this paper
 is a heavy-atom contact within 5 Angstrom. That is the `&!@H=` term you will see
