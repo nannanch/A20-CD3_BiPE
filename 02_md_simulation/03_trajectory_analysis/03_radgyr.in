@@ -21,7 +21,7 @@ trajin sum_MD.nc
 autoimage
 
 # BiPE radius of gyration, CA atoms only
-radgyr :1-290@CA   out rg_BiTE.dat
+radgyr :1-290@CA   out rg_BiPE.dat
 
 # The antigen is not reported in the paper; uncomment to measure it as a control.
 # In the ternary system the integrin is :291-1377 and CD3e is :1378-1467; in the
