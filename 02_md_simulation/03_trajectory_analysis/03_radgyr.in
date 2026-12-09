@@ -1,24 +1,31 @@
 # =============================================================================
 # 03_radgyr.in  -  cpptraj
 # -----------------------------------------------------------------------------
-# Purpose : Radius of gyration time series over the 200 ns production run, measured
-#           against the energy-minimized starting structure.
+# Purpose : Radius of gyration of the BiPE scaffold over the 200 ns production
+#           run. Unlike 02_rmsd.in this needs no reference structure: the radius
+#           of gyration is a property of each frame on its own, so no `reference`
+#           command appears below and none is needed.
 # Run     : cpptraj -i 03_radgyr.in
 # Input   : stripped.addWAT.top, sum_MD.nc
-# Output  : all_200ns.dat  (Angstrom; one column per rms command, in order)
-# Note    : Masks are those of the ternary system (BiPE 1-290, integrin avb6 291-1377,
-#           CD3e 1378-1467); see README.md for the other systems.
+# Output  : rg_BiTE.dat  (Angstrom; one column, per frame)
+# Note    : Masks are those of the ternary system (BiPE 1-290, integrin avb6
+#           291-1377, CD3e 1378-1467); see README.md section 1 for the other
+#           systems. The BiPE mask :1-290 is the same in all four.
 # =============================================================================
 
 parm stripped.addWAT.top
 
 trajin sum_MD.nc
 
-#Re-image periodic boundary conditions (PBC) and centers your primary solute molecule
+# Re-image periodic boundary conditions and center the primary solute
 autoimage
 
-#Measure BiPE radius of gyration with @CA atom selection
+# BiPE radius of gyration, CA atoms only
 radgyr :1-290@CA   out rg_BiTE.dat
+
+# The antigen is not reported in the paper; uncomment to measure it as a control.
+# In the ternary system the integrin is :291-1377 and CD3e is :1378-1467; in the
+# binary CD3e system CD3e is :291-380.
 #radgyr :291-1377@CA   out rg_Antigen.dat
 
 run
