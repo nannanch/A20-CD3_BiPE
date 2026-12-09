@@ -111,12 +111,19 @@ deposit where a 40 ns block appears, and its header says so.
 
 **The resolution floor.** The segment calculations include twelve cross-control
 pairings in which a segment is scored against an antigen it was not built to
-bind. Nine of those make no van der Waals contact in any frame and must
-therefore return zero. The largest absolute value any of them returns is
-4.55 kcal/mol, and that is adopted as the empirical resolution floor,
-+/-4.6 kcal/mol. It measures the numerical noise of the whole pipeline, and
-differences smaller than it are not interpreted. Every energetic claim in the
-paper is reported as a multiple of it.
+bind. Nine of those make no significant van der Waals contact, with mean
+|dE_vdW| below 2 kcal/mol, and should therefore return zero. The largest absolute
+value any of them returns is 4.55 kcal/mol, and that is adopted as the empirical
+resolution floor, +/-4.6 kcal/mol. It measures the numerical noise of the whole
+pipeline, and differences smaller than it are not interpreted. Every energetic
+claim in the paper is reported as a multiple of it.
+
+The criterion is energetic rather than geometric, and the two do not coincide
+exactly. One of the nine, the G4S linker against the integrin in the binary state,
+comes within 5 Angstrom of the ectodomain in 54.8% of frames yet still returns
+-1.72 kcal/mol. The pair that actually sets the floor, the Myc-His6 tag against the
+integrin in the binary state, makes no contact in any frame at a mean closest
+approach of 26.2 Angstrom. Per-pair contact numbers are in `4C_segment_energies`.
 
 **MM/GBSA** appears in the solvation benchmark and nowhere else. It is
 deposited so the benchmark can be checked, not because any result rests on it.
@@ -182,16 +189,19 @@ will need editing for yours.
 | File | Produces | Feeds |
 |---|---|---|
 | `01_sumtotal.in` | joins the production segments into one trajectory | everything downstream |
-| `02_rmsd.in` | RMSD of the BiPE, the whole complex, and the 5 Angstrom interface | Fig. 3C, 3D |
-| `03_radgyr.in` |radius of gyration and global RMSD | Fig. 3B |
-| `04_contact_5.in` | native and non-native interface contacts, plus minimum and maximum distance | Fig. 3E |
-| `05_hbond.in` | interface hydrogen bonds, 3.5 Angstrom donor-acceptor distance and 120 degree angle cutoff | Fig. 3F |
+| `02_rmsd.in` | RMSD of the BiPE, the whole complex, and the 5 Angstrom interface | Fig. 3B (top), 3C (top) |
+| `03_radgyr.in` | radius of gyration and global RMSD | Fig. 3B (bottom) |
+| `04_contact_5.in` | native and non-native interface contacts, plus minimum and maximum distance | Fig. 3C (middle), Fig. S6A |
+| `05_hbond.in` | interface hydrogen bonds, 3.5 Angstrom donor-acceptor distance and 120 degree angle cutoff | Fig. 3C (bottom) |
 | `06_rmsf.in` | per-residue fluctuation and per-atom beta factor | Fig. 5A |
 | `07_interface_truncation.in` | the interface residue list at one truncation radius; run once per radius, from 5 to 15 Angstrom | Fig. S7 |
 | `08_get_interface.sh` | turns that residue list into cpptraj masks | Fig. S7 |
-| `09_sumMD-rms.in` | reduced, re-centerd copy of the production trajectory in Amber mdcrd format | Primary Visualization |
+| `09_sumMD-rms.in` | reduced, re-centered copy of the production trajectory in Amber mdcrd format | Primary Visualization |
 | `10_arm_separation.in` | A20-to-scFv distance and linker span, in every frame | Fig. 4A |
 | `11_contact_patches.in` | residue-level contact maps, one per segment | Fig. 4B, Table S3 |
+| `12a_contact_5_segments_ternary.in` | linker and tag contacts against both antigens, ternary | Fig. 4C |
+| `12b_contact_5_segments_binary_integrin.in` | the same two segments against the integrin, binary | Fig. 4C |
+| `12c_contact_5_segments_binary_cd3.in` | the same two segments against CD3e, binary | Fig. 4C |
 
 **How contacts are counted, and why it matters.** Every contact in this paper
 is a heavy-atom contact within 5 Angstrom. That is the `&!@H=` term you will see
@@ -209,13 +219,22 @@ paper. A 5 Angstrom heavy-atom cutoff already spans hydrogen bonds, at 2.8 to
 4.0 Angstrom, so nothing physically relevant is excluded by it.
 
 Two files deliberately do not apply the filter, and say so in their headers.
-`09_arm_separation.in` reports the closest approach between the two arms, which
+`10_arm_separation.in` reports the closest approach between the two arms, which
 is made by whichever atom is nearest, hydrogens included; excluding them would
 overstate the separation. `07_interface_truncation.in` selects a region to
 truncate for the entropy calculation rather than counting contacts, and at a
 10 Angstrom radius a hydrogen's reach does not change which residues are kept.
 The rule is therefore: anything counted or defined as a contact uses heavy
 atoms, while a closest-approach distance and a region selection use all atoms.
+
+**`04_contact_5.in` and `11_contact_patches.in` are not the same measurement.**
+The first counts contacts per frame; the second builds residue-level patches with
+`savenonnative`, at stride 2. They share the 5 Angstrom heavy-atom definition but
+they are separate runs, and their numbers do not match: for the binary OKT3
+scFv-integrin pair the patch run reports a maximum of 712 contacts, above the 682
+maximum anywhere in the per-frame series. `4C_segment_energies` quotes the
+per-frame run and `4B_contact_counts` the patch run, so quote each for what it
+measures and do not set one against the other.
 
 **Two things that cannot be run in parallel.** `nativecontacts` normally runs
 happily under `cpptraj.MPI`, which splits the work across frames. But it
@@ -322,11 +341,12 @@ ligand topology is derived from the complex topology with `ante-MMPBSA.py`,
 which matters: it means all sixteen calculations use identical parameters and
 `mbondi2` radii, so the numbers can be compared against each other.
 
-Nine of the twelve cross-controls never make a van der Waals contact in any
-frame. Their binding free energies should be exactly zero and instead span
--4.27 to +4.55 kcal/mol. That spread is not noise to be explained away, it is
-the measurement: it puts the resolution of the method at +/- 4.55 kcal/mol, and
-every difference reported in the paper is stated against that floor.
+Nine of the twelve cross-controls make no significant van der Waals contact,
+with mean |dE_vdW| below 2 kcal/mol. Their binding free energies should be zero and
+instead span -4.27 to +4.55 kcal/mol. That spread is not noise to be explained
+away, it is the measurement: it puts the resolution of the method at
++/-4.6 kcal/mol, and every difference reported in the paper is stated against that
+floor. See section 1 for which of the nine does and does not touch its antigen.
 
 ### `07_python_analysis/`
 
@@ -430,13 +450,15 @@ the domain as a whole. It concentrates in three discrete segments.
 | Fig. 3C (bottom) | `03_trajectory_analysis/05_hbond.in` |
 | Fig. 4A | `03_trajectory_analysis/10_arm_separation.in` |
 | Fig. 4B, Table S3 | `03_trajectory_analysis/11_contact_patches.in` |
-| Fig. 4C to 4D, Table S5 | `06_energetics/mmpbsa_segments.in` |
+| Fig. 4C, 4D, Table S5 | `06_energetics/mmpbsa_segments.in` |
+| Fig. 4C contact columns | `03_trajectory_analysis/12a`, `12b`, `12c` |
 | Fig. 5A | `03_trajectory_analysis/06_rmsf.in` |
-| Fig. 5B, S9, S10 | `05_pca/`, then `07_python_analysis/fel_from_pca.py` |
+| Fig. 5B | `05_pca/`, then `07_python_analysis/fel_from_pca.py` |
 | Fig. S3, Table S2 | `04_clustering/centroid_cluster.in` |
-| Fig. S4, S5, Table S4 | `06_energetics/mmpbsa_enthalpy.in` |
-| Fig. S6 | `03_trajectory_analysis/11_contact_patches.in`, then `06_energetics/mmpbsa_entropy.in` |
-| Fig. S7 | `03_trajectory_analysis/06_interface_truncation.in`, then `06_energetics/mmpbsa_entropy.in` |
+| Fig. S4, Table S4 | `06_energetics/mmpbsa_enthalpy.in` |
+| Fig. S5, S6B | `06_energetics/mmpbsa_segments.in` |
+| Fig. S6A | `03_trajectory_analysis/04_contact_5.in` |
+| Fig. S7 | `03_trajectory_analysis/07_interface_truncation.in`, then `06_energetics/mmpbsa_entropy.in` |
 | Fig. S8 | `06_energetics/mmpbsa_enthalpy.in`, the `&decomp` block |
 | Fig. S9 | `07_python_analysis/dccm.py` |
 
