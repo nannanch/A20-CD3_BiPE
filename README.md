@@ -57,4 +57,4 @@ image files are available on request.
 ## Contact
 
 Questions about the deposit, and requests for the trajectories or the raw
-instrument files, should go to [email](nanchaiyariti123@gmail.com) or the corresponding author.
+instrument files, should go to [email](mailto:nanchaiyariti123@gmail.com) or the corresponding author.
