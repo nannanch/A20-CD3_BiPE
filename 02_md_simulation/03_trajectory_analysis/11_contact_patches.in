@@ -9,7 +9,7 @@
 #
 #           HEAVY ATOMS ONLY. The `&!@H=` term on both masks restricts the
 #           analysis to heavy atoms, the same convention used by 04_contact_5.in
-#           for the Figure 3E contact counts, so that "within 5 Angstrom" means
+#           for the Figure 3C contact counts, so that "within 5 Angstrom" means
 #           one thing throughout the paper. Hydrogens sit on residue exteriors
 #           and extend the effective reach by about 1 Angstrom; including them
 #           adds 14 to 33 percent more residues at the patch rim and inflates
