@@ -348,7 +348,7 @@ floor. See section 1 for which of the nine does and does not touch its antigen.
 
 ### `07_python_analysis/`
 
-Two scripts, neither of which is part of the Amber distribution, which is why
+Three scripts, none of which is part of the Amber distribution, which is why
 they are here in full.
 
 #### `fel_from_pca.py`
@@ -385,6 +385,21 @@ padded edges of the grid; the centers sit inside the edges by half a bin width.
 
 Run on the deposited projections, this script reproduces all twelve grids to
 within 5e-5 kcal/mol, which is simply the precision of the output format.
+
+#### `pathway_entropy_from_pca.py`
+
+Bounds the conformational entropy term that the MM/PBSA comparison omits. The reported ΔΔG is a difference between two binding states, so the cost of ordering the disordered A20 arm is incurred in both and cancels to first order; what survives is the difference between the two costs, along the two pathways by which A20 engages the integrin. Each is estimated in the quasi-harmonic approximation:
+
+```
+-T*dS = -(RT/2) * ln[ det C_bound / det C_free ]
+```
+
+with RT = 0.6160 kcal/mol at 310 K and C the covariance of the PC1/PC2 projections. Because the one standard deviation ellipse has area A = pi*sqrt(det C), this is the same as -RT*ln(A_bound/A_free) in the ellipse areas printed on Fig. 5B, so the pooled result can be checked against the figure without running anything: the rounded areas 38.2, 59.9, 17.6 and 5.3 give +1.016 kcal/mol against the +1.013 the script computes.
+
+The difference is blocked into four equal windows of the 50-200 ns interval, because its sign, not its magnitude, is what decides whether it bears on the reported result. It comes out at +0.61 +/- 0.31 kcal/mol, approximately seven-fold below the 4.6 kcal/mol resolution floor and not resolved from zero.
+
+**This is a bound, not a measurement.** It uses the two stored principal components, 69.8 % of the arm's variance, rather than a full 3N per-state covariance, and the quasi-harmonic form assumes each state is sampled around a single basin. The normal-mode entropies that would have measured the term directly did not converge across truncation radii (Fig. S7) and are not used.
+
 
 #### `dccm.py`
 
